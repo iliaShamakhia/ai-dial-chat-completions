@@ -25,7 +25,27 @@ async def start(stream: bool) -> None:
     # 8. Add generated message to history
     # 9. Test it with DialClient and CustomDialClient
     # 10. In CustomDialClient add print of whole request and response to see what you send and what you get in response
-    raise NotImplementedError
+    dialClient = DialClient("gpt-4o")
+    conversation = Conversation()
+    system_prompt_input = input("Enter system prompt (press Enter for default): ").strip()
+    system_prompt = system_prompt_input if system_prompt_input else DEFAULT_SYSTEM_PROMPT
+    conversation.add_message(Message(role=Role.SYSTEM, content=system_prompt))
+
+    while True:
+        user_input = input("You: ").strip()
+        if user_input.lower() == "exit":
+            break
+        
+        conversation.add_message(Message(role=Role.USER, content=user_input))
+        
+        if stream:
+            response = await dialClient.stream_completion(conversation.get_messages())
+        else:
+            response = dialClient.get_completion(conversation.get_messages())
+        
+        conversation.add_message(Message(role=Role.AI, content=response))
+        print(f"Assistant: {response}\n")
+    #raise NotImplementedError
 
 
 asyncio.run(
